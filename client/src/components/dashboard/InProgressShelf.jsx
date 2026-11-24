@@ -67,11 +67,11 @@ export default function InProgressShelf({
                 </div>
 
                 <div className="min-w-0 flex-1">
-                  <h4 className="font-bold text-sm text-zinc-100 group-hover:text-amber-300 transition-colors line-clamp-2 leading-snug">
+                  <h4 className="font-serif font-bold text-base text-zinc-100 group-hover:text-amber-300 transition-colors line-clamp-2 leading-snug">
                     {item.title}
                   </h4>
-                  <p className="text-xs text-zinc-400 mt-1 truncate">{item.creator}</p>
-                  <p className="text-[11px] text-zinc-500 mt-0.5">{item.platform}</p>
+                  <p className="font-serif text-xs text-zinc-400 mt-1 truncate">{item.creator}</p>
+                  <p className="font-serif text-xs text-zinc-500 mt-0.5">{item.platform}</p>
                 </div>
               </div>
             </div>

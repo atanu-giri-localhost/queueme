@@ -167,7 +167,7 @@ export default function NoteEditor({
           value={title}
           onChange={(e) => handleTitleChange(e.target.value)}
           placeholder="Note Title..."
-          className="flex-1 bg-transparent border-0 text-base sm:text-lg font-bold text-zinc-100 placeholder-zinc-500 focus:outline-none focus:ring-0 truncate"
+          className="flex-1 bg-transparent border-0 text-lg sm:text-xl font-serif font-bold text-zinc-100 placeholder-zinc-500 focus:outline-none focus:ring-0 truncate"
         />
 
         {/* Header Right Actions */}
@@ -346,7 +346,7 @@ export default function NoteEditor({
             value={content}
             onChange={(e) => handleContentChange(e.target.value)}
             placeholder="Start typing your note... You can write plain text, bullet points, checklists (- [ ]), quotes, or markdown. Your draft is continuously preserved on this device even if you go offline."
-            className="w-full h-full min-h-[350px] bg-transparent border-0 text-sm sm:text-base text-zinc-100 placeholder-zinc-400 focus:outline-none focus:ring-0 resize-none font-sans leading-relaxed"
+            className="w-full h-full min-h-[350px] bg-transparent border-0 text-base sm:text-lg text-zinc-100 placeholder-zinc-400 focus:outline-none focus:ring-0 resize-none font-serif leading-relaxed"
           />
         )}
       </div>

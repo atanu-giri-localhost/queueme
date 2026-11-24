@@ -52,14 +52,14 @@ export default function ItemListItem({
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2 mb-0.5">
             <TypeBadge type={item.type} size="xs" />
-            <span className="text-xs text-zinc-400 truncate">• {item.creator}</span>
+            <span className="font-serif text-xs text-zinc-400 truncate">• {item.creator}</span>
           </div>
 
           <h3 className="text-sm font-semibold text-zinc-100 group-hover:text-indigo-300 transition-colors truncate">
             {item.title}
           </h3>
 
-          <div className="flex items-center gap-2 text-[11px] text-zinc-400 mt-0.5">
+          <div className="flex items-center gap-2 text-xs text-zinc-400 mt-0.5">
             <span className="font-mono">{item.platform || item.releaseYear}</span>
             <span>•</span>
             <span className="flex items-center gap-1 font-mono text-zinc-400">

@@ -104,7 +104,7 @@ export default function MobileNav({
         {/* Content Navigation */}
         <div className="flex-1 py-4 overflow-y-auto space-y-6">
           <div className="space-y-1">
-            <div className="px-2 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+            <div className="px-2 text-xs font-semibold uppercase tracking-wider text-zinc-400">
               Navigation
             </div>
             <button
@@ -114,7 +114,7 @@ export default function MobileNav({
                   setStatusFilter('all');
                 })
               }
-              className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium transition-colors ${
+              className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-serif font-medium transition-colors ${
                 currentView === 'dashboard'
                   ? 'bg-indigo-600/15 text-indigo-700 dark:text-indigo-300 font-semibold border border-indigo-500/30'
                   : 'text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800'
@@ -130,7 +130,7 @@ export default function MobileNav({
                   setCurrentView('notepad');
                 })
               }
-              className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium transition-colors ${
+              className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-serif font-medium transition-colors ${
                 currentView === 'notepad'
                   ? 'bg-indigo-600/15 text-indigo-700 dark:text-indigo-300 font-semibold border border-indigo-500/30'
                   : 'text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800'
@@ -140,7 +140,7 @@ export default function MobileNav({
                 <FileText className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
                 <span>Notepad</span>
               </div>
-              <span className="text-[10px] px-1.5 py-0.5 rounded-md font-bold uppercase tracking-wider bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 border border-indigo-500/20">
+              <span className="font-sans text-[11px] px-1.5 py-0.5 rounded-md font-bold uppercase tracking-wider bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 border border-indigo-500/20">
                 New
               </span>
             </button>
@@ -153,7 +153,7 @@ export default function MobileNav({
                   setSelectedCategory('all');
                 })
               }
-              className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium transition-colors ${
+              className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-serif font-medium transition-colors ${
                 currentView === 'queue' && statusFilter === 'all' && selectedCategory === 'all'
                   ? 'bg-indigo-600/15 text-indigo-700 dark:text-indigo-300 font-semibold border border-indigo-500/30'
                   : 'text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800'
@@ -163,7 +163,7 @@ export default function MobileNav({
                 <Layers className="w-4 h-4" />
                 <span>All Queue</span>
               </div>
-              <span className="text-xs px-2 py-0.5 rounded-md bg-zinc-800 text-zinc-400">
+              <span className="font-sans text-xs px-2 py-0.5 rounded-md bg-zinc-800 text-zinc-400">
                 {counts.total}
               </span>
             </button>
@@ -176,7 +176,7 @@ export default function MobileNav({
                   setSelectedCategory('all');
                 })
               }
-              className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium transition-colors ${
+              className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-serif font-medium transition-colors ${
                 currentView === 'queue' && statusFilter === 'in_progress' && selectedCategory === 'all'
                   ? 'bg-indigo-600/15 text-indigo-700 dark:text-indigo-300 font-semibold border border-indigo-500/30'
                   : 'text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800'
@@ -186,7 +186,7 @@ export default function MobileNav({
                 <Flame className="w-4 h-4 text-amber-700 dark:text-amber-400" />
                 <span>In Progress</span>
               </div>
-              <span className="text-xs px-2 py-0.5 rounded-md bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20 font-medium">
+              <span className="font-sans text-xs px-2 py-0.5 rounded-md bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20 font-medium">
                 {counts.in_progress}
               </span>
             </button>
@@ -199,7 +199,7 @@ export default function MobileNav({
                   setSelectedCategory('all');
                 })
               }
-              className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium transition-colors ${
+              className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-serif font-medium transition-colors ${
                 currentView === 'queue' && statusFilter === 'completed' && selectedCategory === 'all'
                   ? 'bg-indigo-600/15 text-indigo-700 dark:text-indigo-300 font-semibold border border-indigo-500/30'
                   : 'text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800'
@@ -209,7 +209,7 @@ export default function MobileNav({
                 <CheckCircle2 className="w-4 h-4 text-emerald-700 dark:text-emerald-400" />
                 <span>Completed</span>
               </div>
-              <span className="text-xs px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 font-medium">
+              <span className="font-sans text-xs px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 font-medium">
                 {counts.completed}
               </span>
             </button>
@@ -217,7 +217,7 @@ export default function MobileNav({
 
           {/* Categories */}
           <div className="space-y-1">
-            <div className="px-2 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+            <div className="px-2 text-xs font-semibold uppercase tracking-wider text-zinc-400">
               Categories
             </div>
             {[
@@ -237,7 +237,7 @@ export default function MobileNav({
                     setStatusFilter('all');
                   })
                 }
-                className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium transition-colors ${
+                className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-serif font-medium transition-colors ${
                   selectedCategory === cat.id && currentView === 'queue'
                     ? 'bg-zinc-800 text-zinc-100 font-semibold border border-zinc-700'
                     : 'text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800'

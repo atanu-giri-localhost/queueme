@@ -80,7 +80,7 @@ export default function StatsCards({
             } ${stat.cardClass}`}
           >
             <div className="flex items-center justify-between mb-3">
-              <span className="text-xs font-semibold text-zinc-400 uppercase tracking-wider">
+              <span className="font-serif text-xs font-semibold text-zinc-400 uppercase tracking-wider">
                 {stat.title}
               </span>
               <div className={`p-2 rounded-xl border ${stat.iconClass}`}>
@@ -89,15 +89,15 @@ export default function StatsCards({
             </div>
 
             <div className="flex items-baseline gap-2 mb-1">
-              <span className="text-3xl font-extrabold text-zinc-100 tracking-tight">
+              <span className="font-serif text-3xl font-extrabold text-zinc-100 tracking-tight">
                 {stat.value}
               </span>
-              <span className="text-xs font-semibold text-zinc-400">{stat.suffix}</span>
+              <span className="font-serif text-xs font-semibold text-zinc-400">{stat.suffix}</span>
             </div>
 
             <div className="flex items-center justify-between pt-2 border-t border-zinc-800/60 text-xs">
-              <span className="text-zinc-500 truncate">{stat.label}</span>
-              <span className="text-[11px] font-medium text-zinc-400 group-hover:text-zinc-200 transition-colors">
+              <span className="font-serif text-zinc-500 truncate">{stat.label}</span>
+              <span className="font-serif text-xs font-medium text-zinc-400 group-hover:text-zinc-200 transition-colors">
                 {stat.badge}
               </span>
             </div>

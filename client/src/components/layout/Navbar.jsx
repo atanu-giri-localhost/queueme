@@ -71,7 +71,7 @@ export default function Navbar({
             alt="QueueMe Logo"
             className="w-7 h-7 rounded-lg object-cover shadow-sm ring-1 ring-white/10 shrink-0"
           />
-          <span className="font-bold text-base text-zinc-100 tracking-tight">QueueMe</span>
+          <span className="font-serif font-bold text-lg text-zinc-100 tracking-tight">QueueMe</span>
         </div>
 
         {/* Desktop View Breadcrumb */}

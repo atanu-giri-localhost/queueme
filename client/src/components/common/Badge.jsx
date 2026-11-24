@@ -3,7 +3,7 @@ import { CATEGORIES, STATUS_CONFIG, PRIORITY_CONFIG } from '../../data/queueConf
 
 export function TypeBadge({ type, size = 'sm', showIcon = true }) {
   const cat = CATEGORIES[type] || { label: type, badgeClass: 'bg-zinc-800 text-zinc-300 border-zinc-700' };
-  const sizeClasses = size === 'xs' ? 'text-[11px] px-2 py-0.5' : 'text-xs px-2.5 py-1';
+  const sizeClasses = size === 'xs' ? 'text-xs px-2 py-0.5' : 'text-xs px-2.5 py-1';
 
   return (
     <span
@@ -17,7 +17,7 @@ export function TypeBadge({ type, size = 'sm', showIcon = true }) {
 
 export function StatusBadge({ status, size = 'sm' }) {
   const conf = STATUS_CONFIG[status] || STATUS_CONFIG.queued;
-  const sizeClasses = size === 'xs' ? 'text-[11px] px-2 py-0.5' : 'text-xs px-2.5 py-1';
+  const sizeClasses = size === 'xs' ? 'text-xs px-2 py-0.5' : 'text-xs px-2.5 py-1';
 
   return (
     <span
@@ -71,7 +71,7 @@ export function TagBadge({ label, onClick, onSelectTag, active = false, size = '
   };
 
   const isClickable = Boolean(onClick || onSelectTag);
-  const sizeClasses = size === 'sm' ? 'text-xs px-2.5 py-1' : 'text-[11px] px-2 py-0.5';
+  const sizeClasses = size === 'sm' ? 'text-xs px-2.5 py-1' : 'text-xs px-2 py-0.5';
 
   return (
     <button

@@ -68,8 +68,8 @@ export default function ItemCard({
         <div className="space-y-1.5">
           {/* Creator & Platform */}
           <div className="flex items-center justify-between text-xs text-zinc-400">
-            <span className="truncate font-medium">{item.creator}</span>
-            <span className="text-zinc-400 shrink-0 text-[11px] font-mono">
+            <span className="font-serif truncate font-medium">{item.creator}</span>
+            <span className="text-zinc-400 shrink-0 text-xs font-mono">
               {item.platform || item.releaseYear}
             </span>
           </div>

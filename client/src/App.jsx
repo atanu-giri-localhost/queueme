@@ -401,21 +401,23 @@ export default function App() {
             {currentView === 'dashboard' && (
             <div className="space-y-8 max-w-7xl mx-auto">
               {/* Productivity Welcome Banner */}
-              <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-indigo-500/10 via-zinc-900 to-zinc-900/90 dark:from-indigo-950/70 dark:via-zinc-900/90 dark:to-zinc-900/80 border border-indigo-500/20 p-6 sm:p-8 backdrop-blur-md shadow-xl">
+              <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-indigo-500/10 via-zinc-900 to-zinc-900/90 dark:from-indigo-950/70 dark:via-zinc-900/90 dark:to-zinc-900/80 border border-indigo-500/20 px-5 py-4 sm:px-6 sm:py-5 backdrop-blur-md shadow-lg">
                 {/* Background glow decoration */}
-                <div className="absolute -right-10 -bottom-10 w-64 h-64 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none" />
-                <div className="absolute right-1/3 -top-10 w-48 h-48 bg-violet-500/10 rounded-full blur-2xl pointer-events-none" />
+                <div className="absolute -right-10 -bottom-10 w-52 h-52 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none" />
+                <div className="absolute right-1/3 -top-10 w-40 h-40 bg-violet-500/10 rounded-full blur-2xl pointer-events-none" />
 
-                <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
-                  <div className="space-y-2">
-                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/15 border border-indigo-500/30 text-indigo-700 dark:text-indigo-300 text-xs font-semibold">
-                      <Sparkles className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
-                      <span>Backlog & Reading Hub</span>
+                <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                  <div className="min-w-0 space-y-1">
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <h1 className="text-xl sm:text-2xl font-extrabold text-zinc-100 tracking-tight">
+                        {user?.name ? `Ready to dive in, ${user.name.split(' ')[0]}?` : 'Ready to dive in?'}
+                      </h1>
+                      <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-indigo-500/15 border border-indigo-500/30 text-indigo-700 dark:text-indigo-300 text-xs font-semibold shrink-0">
+                        <Sparkles className="w-3 h-3 text-indigo-600 dark:text-indigo-400" />
+                        <span>Backlog & Reading Hub</span>
+                      </div>
                     </div>
-                    <h1 className="text-2xl sm:text-3xl font-extrabold text-zinc-100 tracking-tight">
-                      {user?.name ? `Ready to dive in, ${user.name.split(' ')[0]}?` : 'Ready to dive in?'}
-                    </h1>
-                    <p className="text-sm text-zinc-400 max-w-xl leading-relaxed">
+                    <p className="font-serif text-xs sm:text-sm text-zinc-400 leading-snug">
                       {isAuthenticated ? (
                         <>
                           You have <span className="text-indigo-700 dark:text-indigo-400 font-bold">{counts.in_progress} items in progress</span> and{' '}
@@ -427,13 +429,14 @@ export default function App() {
                     </p>
                   </div>
 
-                  <div className="flex items-center gap-3">
+                  <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 shrink-0">
                     {!isAuthenticated && (
                       <>
                         <Button
                           id="dashboard-signup-cta-btn"
                           variant="primary"
-                          size="md"
+                          size="sm"
+                          className="whitespace-nowrap"
                           onClick={() => handleOpenAuth('register')}
                         >
                           Sign Up Free
@@ -441,7 +444,8 @@ export default function App() {
                         <Button
                           id="dashboard-signin-cta-btn"
                           variant="secondary"
-                          size="md"
+                          size="sm"
+                          className="whitespace-nowrap"
                           onClick={() => handleOpenAuth('login')}
                         >
                           Sign In
@@ -451,7 +455,8 @@ export default function App() {
                     <Button
                       id="dashboard-explore-queue-btn"
                       variant={isAuthenticated ? 'secondary' : 'ghost'}
-                      size="md"
+                      size="sm"
+                      className="whitespace-nowrap"
                       onClick={() => setCurrentView('queue')}
                       iconRight={ArrowRight}
                     >
@@ -460,7 +465,8 @@ export default function App() {
                     <Button
                       id="dashboard-open-notepad-btn"
                       variant="secondary"
-                      size="md"
+                      size="sm"
+                      className="whitespace-nowrap"
                       onClick={() => setCurrentView('notepad')}
                       icon={FileText}
                     >
@@ -469,7 +475,8 @@ export default function App() {
                     <Button
                       id="dashboard-add-item-btn"
                       variant={isAuthenticated ? 'primary' : 'secondary'}
-                      size="md"
+                      size="sm"
+                      className="whitespace-nowrap"
                       onClick={() => setIsAddModalOpen(true)}
                       icon={Plus}
                     >

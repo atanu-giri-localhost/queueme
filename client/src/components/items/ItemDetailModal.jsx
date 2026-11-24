@@ -641,7 +641,7 @@ export default function ItemDetailModal({
                   <h4 className="text-xs font-semibold text-zinc-400 uppercase tracking-wider">
                     Personal Notes
                   </h4>
-                  <p className="text-sm text-zinc-300 bg-zinc-900/50 p-3.5 rounded-xl border border-zinc-800/60 italic leading-relaxed">
+                  <p className="font-serif text-base text-zinc-300 bg-zinc-900/50 p-3.5 rounded-xl border border-zinc-800/60 italic leading-relaxed">
                     &ldquo;{item.notes}&rdquo;
                   </p>
                 </div>

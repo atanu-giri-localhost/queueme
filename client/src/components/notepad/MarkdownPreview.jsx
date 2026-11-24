@@ -64,7 +64,7 @@ export default function MarkdownPreview({ content }) {
       renderedElements.push(
         <blockquote
           key={i}
-          className="border-l-2 border-indigo-500 pl-3 my-2 italic text-zinc-400 text-sm"
+          className="border-l-2 border-indigo-500 pl-3 my-2 italic text-zinc-400 text-base"
         >
           {renderInline(line.slice(2))}
         </blockquote>
@@ -73,7 +73,7 @@ export default function MarkdownPreview({ content }) {
       // Task list item
       const isChecked = line.startsWith('- [x] ') || line.startsWith('- [X] ');
       renderedElements.push(
-        <div key={i} className="flex items-center gap-2 my-1 text-sm text-zinc-300">
+        <div key={i} className="flex items-center gap-2 my-1 text-base text-zinc-300">
           <input
             type="checkbox"
             checked={isChecked}
@@ -88,7 +88,7 @@ export default function MarkdownPreview({ content }) {
     } else if (line.startsWith('- ') || line.startsWith('* ')) {
       // Bullet list item
       renderedElements.push(
-        <li key={i} className="list-disc list-inside text-sm text-zinc-300 my-0.5 ml-2">
+        <li key={i} className="list-disc list-inside text-base text-zinc-300 my-0.5 ml-2">
           {renderInline(line.slice(2))}
         </li>
       );
@@ -98,14 +98,14 @@ export default function MarkdownPreview({ content }) {
     } else {
       // Regular paragraph
       renderedElements.push(
-        <p key={i} className="text-sm text-zinc-300 leading-relaxed my-1">
+        <p key={i} className="text-base text-zinc-300 leading-relaxed my-1">
           {renderInline(line)}
         </p>
       );
     }
   }
 
-  return <div className="space-y-1">{renderedElements}</div>;
+  return <div className="space-y-1 font-serif">{renderedElements}</div>;
 }
 
 /**

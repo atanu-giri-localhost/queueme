@@ -68,10 +68,10 @@ export default function CategoryBreakdown({
                 <div className={`p-1.5 rounded-lg bg-zinc-800 border border-zinc-700/60 ${cfg.text}`}>
                   <TypeIcon type={type} className="w-3.5 h-3.5" />
                 </div>
-                <span className="text-[11px] font-mono text-zinc-400">{pct}%</span>
+                <span className="text-xs font-mono text-zinc-400">{pct}%</span>
               </div>
-              <div className="text-base font-bold text-zinc-100">{count}</div>
-              <div className="text-xs text-zinc-400 truncate">{cfg.label}</div>
+              <div className="font-serif text-base font-bold text-zinc-100">{count}</div>
+              <div className="font-serif text-xs text-zinc-400 truncate">{cfg.label}</div>
             </button>
           );
         })}

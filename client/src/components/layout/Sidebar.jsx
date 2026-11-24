@@ -121,13 +121,13 @@ export default function Sidebar({
           />
           {!isCollapsed && (
             <div className="flex flex-col">
-              <span className="font-bold text-base tracking-tight text-zinc-100 flex items-center gap-1.5">
+              <span className="font-serif font-bold text-lg tracking-tight text-zinc-100 flex items-center gap-1.5">
                 QueueMe
-                <span className="text-[10px] font-semibold tracking-wider uppercase px-1.5 py-0.5 rounded-full bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 border border-indigo-500/20">
+                <span className="font-sans text-[11px] font-semibold tracking-wider uppercase px-1.5 py-0.5 rounded-full bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 border border-indigo-500/20">
                   v1.0
                 </span>
               </span>
-              <span className="text-[11px] text-zinc-400 font-medium">Watch & Read Backlog</span>
+              <span className="font-serif text-xs text-zinc-400 font-medium">Watch & Read Backlog</span>
             </div>
           )}
         </div>
@@ -150,7 +150,7 @@ export default function Sidebar({
       <div className="flex-1 py-4 px-3 overflow-y-auto space-y-6">
         <div className="space-y-1">
           {!isCollapsed && (
-            <div className="px-3 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+            <div className="px-3 pb-1.5 text-xs font-semibold uppercase tracking-wider text-zinc-400">
               Overview
             </div>
           )}
@@ -162,7 +162,7 @@ export default function Sidebar({
                 id={`nav-${item.id}`}
                 onClick={item.onClick}
                 title={isCollapsed ? item.label : undefined}
-                className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium transition-all group relative cursor-pointer ${
+                className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-serif font-medium transition-all group relative cursor-pointer ${
                   item.active
                     ? 'bg-indigo-600/15 text-indigo-700 dark:text-indigo-300 font-semibold border border-indigo-500/30 shadow-sm shadow-indigo-500/5'
                     : 'text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800/80 border border-transparent'
@@ -178,7 +178,7 @@ export default function Sidebar({
                     <span className="truncate flex-1 text-left">{item.label}</span>
                     {typeof item.count === 'number' && (
                       <span
-                        className={`text-xs px-2 py-0.5 rounded-md font-semibold border ${
+                        className={`font-sans text-xs px-2 py-0.5 rounded-md font-semibold border ${
                           item.badgeColor || 'bg-zinc-800/90 text-zinc-400 border-zinc-700/50'
                         }`}
                       >
@@ -187,7 +187,7 @@ export default function Sidebar({
                     )}
                     {item.badgeText && (
                       <span
-                        className={`text-[10px] px-1.5 py-0.5 rounded-md font-bold uppercase tracking-wider border ${
+                        className={`font-sans text-[11px] px-1.5 py-0.5 rounded-md font-bold uppercase tracking-wider border ${
                           item.badgeColor || 'bg-indigo-500/10 text-indigo-400 border-indigo-500/20'
                         }`}
                       >
@@ -204,13 +204,13 @@ export default function Sidebar({
         {/* Media Categories */}
         <div className="space-y-1">
           {!isCollapsed && (
-            <div className="px-3 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-zinc-400 flex items-center justify-between">
+            <div className="px-3 pb-1.5 text-xs font-semibold uppercase tracking-wider text-zinc-400 flex items-center justify-between">
               <span>Categories</span>
               {selectedCategory !== 'all' && (
                 <button
                   type="button"
                   onClick={() => setSelectedCategory('all')}
-                  className="text-[10px] lowercase text-zinc-500 hover:text-indigo-400 cursor-pointer"
+                  className="text-[11px] lowercase text-zinc-500 hover:text-indigo-400 cursor-pointer"
                 >
                   reset
                 </button>
@@ -229,7 +229,7 @@ export default function Sidebar({
                   setStatusFilter('all');
                 }}
                 title={isCollapsed ? cat.label : undefined}
-                className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium transition-all group relative cursor-pointer ${
+                className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-serif font-medium transition-all group relative cursor-pointer ${
                   isSelected
                     ? 'bg-zinc-800 text-zinc-100 font-semibold border border-zinc-700 shadow-sm'
                     : 'text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800/80 border border-transparent'
@@ -279,10 +279,10 @@ export default function Sidebar({
 
             {!isCollapsed && (
               <div className="flex flex-col min-w-0 flex-1">
-                <span className="text-xs font-semibold text-zinc-200 truncate">
+                <span className="font-serif text-sm font-semibold text-zinc-200 truncate">
                   {user.name || user.email.split('@')[0]}
                 </span>
-                <span className="text-[11px] text-zinc-500 truncate">{user.email}</span>
+                <span className="text-xs text-zinc-500 truncate">{user.email}</span>
               </div>
             )}
 
