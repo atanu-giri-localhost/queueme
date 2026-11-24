@@ -48,8 +48,12 @@ export default function AddItemModal({
   isOpen,
   onClose,
   onAddItem,
+  defaultType = 'movie',
 }) {
-  const [type, setType] = useState('movie');
+  const initialType = Object.prototype.hasOwnProperty.call(TYPE_DEFAULTS, defaultType)
+    ? defaultType
+    : 'movie';
+  const [type, setType] = useState(initialType);
   const [title, setTitle] = useState('');
   const [creator, setCreator] = useState('');
   const [platform, setPlatform] = useState('');

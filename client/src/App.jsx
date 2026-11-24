@@ -675,11 +675,18 @@ export default function App() {
       />
 
       {/* Add Item Modal */}
-      <AddItemModal
-        isOpen={isAddModalOpen}
-        onClose={() => setIsAddModalOpen(false)}
-        onAddItem={handleAddItem}
-      />
+      {isAddModalOpen && (
+        <AddItemModal
+          isOpen={isAddModalOpen}
+          onClose={() => setIsAddModalOpen(false)}
+          onAddItem={handleAddItem}
+          defaultType={
+            currentView === 'queue' && selectedCategory !== 'all'
+              ? selectedCategory
+              : 'movie'
+          }
+        />
+      )}
 
       {/* Authentication Modal */}
       <AuthModal
