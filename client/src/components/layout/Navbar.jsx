@@ -216,13 +216,7 @@ export default function Navbar({
           id="open-add-item-modal-btn"
           variant="primary"
           size="sm"
-          onClick={() => {
-            if (!isAuthenticated) {
-              if (onOpenAuth) onOpenAuth();
-            } else {
-              onOpenAddItem();
-            }
-          }}
+          onClick={onOpenAddItem}
           icon={Plus}
         >
           <span className="hidden sm:inline">Add to Queue</span>

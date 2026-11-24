@@ -6,6 +6,7 @@ import {
   FilterX,
   AlertTriangle,
   FileText,
+  CheckCircle2,
 } from 'lucide-react';
 
 import { useQueueStorage } from './hooks/useQueueStorage';
@@ -32,6 +33,7 @@ export default function App() {
     items,
     setItems,
     isCorrupted,
+    isLoading: isQueueLoading,
   } = useQueueStorage();
 
   const [currentView, setCurrentView] = useState('dashboard'); // 'dashboard' | 'queue'
@@ -40,10 +42,14 @@ export default function App() {
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [authModalMode, setAuthModalMode] = useState('login');
+  const [authPrompt, setAuthPrompt] = useState('');
+  const [pendingItem, setPendingItem] = useState(null);
+  const [toastMessage, setToastMessage] = useState('');
   const [isShortcutsOpen, setIsShortcutsOpen] = useState(false);
   const [selectedItem, setSelectedItem] = useState(null);
 
-  const handleOpenAuth = (mode = 'login') => {
+  const handleOpenAuth = (mode = 'login', prompt = '') => {
+    setAuthPrompt(prompt);
     setAuthModalMode(mode);
     setIsAuthModalOpen(true);
   };
@@ -175,8 +181,39 @@ export default function App() {
 
   // Handlers
   const handleAddItem = (newItem) => {
+    if (!isAuthenticated) {
+      setPendingItem(newItem);
+      setIsAddModalOpen(false);
+      handleOpenAuth(
+        'login',
+        `Sign in or create an account to save "${newItem.title}" to your queue.`
+      );
+      return false;
+    }
     setItems((prev) => [newItem, ...prev]);
+    return true;
   };
+
+  // Auto-save any pending item once the user finishes signing in and their queue has loaded
+  useEffect(() => {
+    if (!isAuthenticated || isQueueLoading || !pendingItem) return;
+
+    const timer = setTimeout(() => {
+      const itemToSave = pendingItem;
+      setPendingItem(null);
+      setAuthPrompt('');
+      setItems((prev) => [itemToSave, ...prev]);
+      setToastMessage(`Saved "${itemToSave.title}" to your queue!`);
+    }, 0);
+
+    return () => clearTimeout(timer);
+  }, [isAuthenticated, isQueueLoading, pendingItem, setItems]);
+
+  useEffect(() => {
+    if (!toastMessage) return;
+    const timer = setTimeout(() => setToastMessage(''), 4000);
+    return () => clearTimeout(timer);
+  }, [toastMessage]);
 
   const handleStatusChange = (itemId, newStatus) => {
     setItems((prev) =>
@@ -246,11 +283,7 @@ export default function App() {
         case 'N':
           e.preventDefault();
           if (!selectedItem && !isAddModalOpen && !isAuthModalOpen) {
-            if (!isAuthenticated) {
-              setIsAuthModalOpen(true);
-            } else {
-              setIsAddModalOpen(true);
-            }
+            setIsAddModalOpen(true);
           }
           break;
         case '1':
@@ -437,13 +470,7 @@ export default function App() {
                       id="dashboard-add-item-btn"
                       variant={isAuthenticated ? 'primary' : 'secondary'}
                       size="md"
-                      onClick={() => {
-                        if (!isAuthenticated) {
-                          handleOpenAuth('register');
-                        } else {
-                          setIsAddModalOpen(true);
-                        }
-                      }}
+                      onClick={() => setIsAddModalOpen(true)}
                       icon={Plus}
                     >
                       Add Item
@@ -658,9 +685,28 @@ export default function App() {
       <AuthModal
         key={authModalMode}
         isOpen={isAuthModalOpen}
-        onClose={() => setIsAuthModalOpen(false)}
+        onClose={(didAuthenticate) => {
+          setIsAuthModalOpen(false);
+          if (!didAuthenticate) {
+            setPendingItem(null);
+            setAuthPrompt('');
+          }
+        }}
         initialMode={authModalMode}
+        promptMessage={authPrompt}
       />
+
+      {/* Deferred Save Confirmation Toast */}
+      {toastMessage && (
+        <div
+          id="deferred-save-toast"
+          role="status"
+          className="fixed bottom-6 right-6 z-50 flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-zinc-900 border border-emerald-500/30 text-xs font-medium text-zinc-100 shadow-2xl animate-in fade-in slide-in-from-bottom-2 duration-200"
+        >
+          <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+          <span>{toastMessage}</span>
+        </div>
+      )}
 
       {/* Keyboard Shortcuts Help Overlay — press ? to open */}
       <KeyboardShortcutsOverlay

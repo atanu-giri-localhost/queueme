@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { X, Lock, Mail, User, AlertCircle, ArrowRight, Loader2 } from 'lucide-react';
+import { X, Lock, Mail, User, AlertCircle, ArrowRight, Loader2, Sparkles } from 'lucide-react';
 import logoIcon from '../../assets/queueme-icon.svg';
 import { useAuth } from '../../hooks/useAuth';
 import Button from '../common/Button';
@@ -7,7 +7,7 @@ import Button from '../common/Button';
 const GOOGLE_CLIENT_ID =
   (typeof import.meta !== 'undefined' && import.meta.env?.VITE_GOOGLE_CLIENT_ID) || '';
 
-export default function AuthModal({ isOpen, onClose, initialMode = 'login' }) {
+export default function AuthModal({ isOpen, onClose, initialMode = 'login', promptMessage = '' }) {
   const { login, register, loginWithGoogle, authError, setAuthError } = useAuth();
 
   const [mode, setMode] = useState(initialMode); // 'login' | 'register'
@@ -19,9 +19,9 @@ export default function AuthModal({ isOpen, onClose, initialMode = 'login' }) {
 
   const googleButtonRef = useRef(null);
 
-  const handleClose = useCallback(() => {
+  const handleClose = useCallback((didAuthenticate = false) => {
     setAuthError(null);
-    onClose();
+    onClose(didAuthenticate === true);
   }, [onClose, setAuthError]);
 
   // Initialize Google Identity Services button
@@ -40,7 +40,7 @@ export default function AuthModal({ isOpen, onClose, initialMode = 'login' }) {
             setGoogleLoading(true);
             try {
               await loginWithGoogle(response.credential);
-              onClose();
+              handleClose(true);
             } catch (err) {
               console.error('Google sign-in error:', err);
             } finally {
@@ -73,12 +73,12 @@ export default function AuthModal({ isOpen, onClose, initialMode = 'login' }) {
       }, 300);
       return () => clearInterval(interval);
     }
-  }, [isOpen, mode, loginWithGoogle, onClose]);
+  }, [isOpen, mode, loginWithGoogle, handleClose]);
 
   // Close on Escape key
   useEffect(() => {
     const handleKeyDown = (e) => {
-      if (e.key === 'Escape') handleClose();
+      if (e.key === 'Escape') handleClose(false);
     };
     if (isOpen) {
       window.addEventListener('keydown', handleKeyDown);
@@ -99,7 +99,7 @@ export default function AuthModal({ isOpen, onClose, initialMode = 'login' }) {
       } else {
         await login(email, password);
       }
-      handleClose();
+      handleClose(true);
     } catch (err) {
       // Error is set in context
       console.warn('Authentication error:', err.message);
@@ -113,7 +113,7 @@ export default function AuthModal({ isOpen, onClose, initialMode = 'login' }) {
       {/* Backdrop */}
       <div
         className="fixed inset-0 bg-black/80 backdrop-blur-md transition-opacity cursor-pointer"
-        onClick={handleClose}
+        onClick={() => handleClose(false)}
         aria-hidden="true"
       />
 
@@ -127,7 +127,7 @@ export default function AuthModal({ isOpen, onClose, initialMode = 'login' }) {
         {/* Close Button */}
         <button
           type="button"
-          onClick={handleClose}
+          onClick={() => handleClose(false)}
           aria-label="Close modal"
           className="absolute top-5 right-5 p-2 rounded-xl text-zinc-400 hover:text-zinc-100 hover:bg-zinc-900 border border-transparent hover:border-zinc-800 transition-colors cursor-pointer"
         >
@@ -148,6 +148,17 @@ export default function AuthModal({ isOpen, onClose, initialMode = 'login' }) {
               : 'Sign in to access your media backlog across all your devices.'}
           </p>
         </div>
+
+        {/* Contextual Prompt Banner (e.g. deferred save) */}
+        {promptMessage && (
+          <div
+            id="auth-prompt-banner"
+            className="flex items-start gap-2.5 p-3.5 rounded-2xl bg-indigo-500/10 border border-indigo-500/25 text-indigo-700 dark:text-indigo-300 text-xs font-medium"
+          >
+            <Sparkles className="w-4 h-4 shrink-0 text-indigo-600 dark:text-indigo-400 mt-0.5" />
+            <span className="leading-relaxed">{promptMessage}</span>
+          </div>
+        )}
 
         {/* Error Alert */}
         {authError && (

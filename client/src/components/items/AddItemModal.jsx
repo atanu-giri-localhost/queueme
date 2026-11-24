@@ -121,8 +121,10 @@ export default function AddItemModal({
       releaseYear: String(new Date().getFullYear()),
     };
 
-    onAddItem(newItem);
-    onClose();
+    const savedImmediately = onAddItem(newItem);
+    if (savedImmediately !== false) {
+      onClose();
+    }
 
     // Reset form
     setTitle('');
