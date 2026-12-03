@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import {
   Plus,
   Search,
@@ -6,11 +6,12 @@ import {
   FileText,
   AlertCircle,
   Loader2,
+  PanelLeftClose,
+  PanelLeftOpen,
 } from 'lucide-react';
 import useAuth from '../../hooks/useAuth';
 import apiService from '../../services/apiService';
 import noteDraftService from '../../services/noteDraftService';
-import Button from '../common/Button';
 import NoteEditor from './NoteEditor';
 
 export default function NotepadView({ onOpenAuth }) {
@@ -25,6 +26,68 @@ export default function NotepadView({ onOpenAuth }) {
   const [isOnline, setIsOnline] = useState(() => (typeof navigator !== 'undefined' ? navigator.onLine : true));
   const [toastMessage, setToastMessage] = useState(null);
   const [mobileShowEditor, setMobileShowEditor] = useState(false);
+
+  // Sliding & resizable desktop sidebar state
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(() => {
+    try {
+      return localStorage.getItem('queueme_notepad_sidebar_collapsed') === 'true';
+    } catch {
+      return false;
+    }
+  });
+  const [sidebarWidth, setSidebarWidth] = useState(() => {
+    try {
+      const saved = Number(localStorage.getItem('queueme_notepad_sidebar_width'));
+      return Number.isFinite(saved) && saved >= 220 && saved <= 600 ? saved : 320;
+    } catch {
+      return 320;
+    }
+  });
+  const [isResizing, setIsResizing] = useState(false);
+  const splitContainerRef = useRef(null);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('queueme_notepad_sidebar_collapsed', String(isSidebarCollapsed));
+    } catch {
+      // Ignore storage errors
+    }
+  }, [isSidebarCollapsed]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('queueme_notepad_sidebar_width', String(sidebarWidth));
+    } catch {
+      // Ignore storage errors
+    }
+  }, [sidebarWidth]);
+
+  useEffect(() => {
+    if (!isResizing) return;
+
+    const handleMouseMove = (e) => {
+      if (!splitContainerRef.current) return;
+      const rect = splitContainerRef.current.getBoundingClientRect();
+      const nextWidth = Math.round(Math.min(600, Math.max(220, e.clientX - rect.left)));
+      setSidebarWidth(nextWidth);
+    };
+
+    const handleMouseUp = () => {
+      setIsResizing(false);
+    };
+
+    document.body.style.cursor = 'col-resize';
+    document.body.style.userSelect = 'none';
+    window.addEventListener('mousemove', handleMouseMove);
+    window.addEventListener('mouseup', handleMouseUp);
+
+    return () => {
+      document.body.style.cursor = '';
+      document.body.style.userSelect = '';
+      window.removeEventListener('mousemove', handleMouseMove);
+      window.removeEventListener('mouseup', handleMouseUp);
+    };
+  }, [isResizing]);
 
   const showToast = useCallback((msg) => {
     setToastMessage(msg);
@@ -157,46 +220,115 @@ export default function NotepadView({ onOpenAuth }) {
       )}
 
       {/* Main Container: 2-Column Split */}
-      <div className="flex-1 flex overflow-hidden">
-        {/* Left Column: Notes List & Search */}
+      <div ref={splitContainerRef} className="flex-1 flex overflow-hidden relative">
+        {/* Left Column: Sliding & Resizable Notes List & Search */}
         <aside
-          className={`w-full md:w-80 lg:w-96 border-r border-zinc-800/80 bg-zinc-950/60 flex flex-col shrink-0 ${
-            mobileShowEditor ? 'hidden md:flex' : 'flex'
-          }`}
+          style={{
+            '--notepad-sidebar-width': isSidebarCollapsed ? '56px' : `${sidebarWidth}px`,
+          }}
+          className={`w-full md:w-[var(--notepad-sidebar-width)] bg-zinc-950/60 border-r border-zinc-800/80 flex flex-col shrink-0 overflow-hidden ${
+            isResizing ? 'transition-none' : 'transition-[width] duration-300 ease-in-out'
+          } ${mobileShowEditor ? 'hidden md:flex' : 'flex'}`}
         >
-          {/* Header & New Note Button */}
-          <div className="p-4 border-b border-zinc-800/80 space-y-3">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <FileText className="w-5 h-5 text-indigo-400" />
-                <h1 className="font-bold text-base text-zinc-100 tracking-tight">Notepad</h1>
-              </div>
-              <Button
-                variant="primary"
-                size="sm"
-                onClick={handleStartNewNote}
-                icon={Plus}
-                className="shadow-sm"
+          <div className="flex-1 flex flex-col overflow-hidden">
+            {/* Header & New Note Button */}
+            <div
+              className={`border-b border-zinc-800/80 transition-all duration-300 ease-in-out ${
+                isSidebarCollapsed ? 'p-2 flex flex-col items-center gap-2' : 'p-4 space-y-3'
+              }`}
+            >
+              <div
+                className={`flex items-center w-full transition-all duration-300 ${
+                  isSidebarCollapsed ? 'flex-col gap-2' : 'justify-between gap-2'
+                }`}
               >
-                New Note
-              </Button>
-            </div>
+                {!isSidebarCollapsed && (
+                  <div className="flex items-center gap-2 min-w-0">
+                    <FileText className="w-5 h-5 text-indigo-400 shrink-0" />
+                    <h1 className="font-bold text-base text-zinc-100 tracking-tight truncate">
+                      Notepad
+                    </h1>
+                  </div>
+                )}
 
-            {/* Search Input */}
-            <div className="relative">
-              <Search className="w-4 h-4 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search notes..."
-                className="w-full pl-9 pr-3 py-1.5 rounded-xl bg-zinc-900/90 border border-zinc-800 text-xs text-zinc-200 placeholder-zinc-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-colors"
-              />
+                <div
+                  className={`flex items-center shrink-0 transition-all duration-300 ${
+                    isSidebarCollapsed ? 'flex-col-reverse gap-2' : 'gap-1'
+                  }`}
+                >
+                  <button
+                    id="notepad-new-note-btn"
+                    type="button"
+                    onClick={handleStartNewNote}
+                    title="New Note"
+                    aria-label="New Note"
+                    className={`inline-flex items-center justify-center rounded-lg text-xs font-medium bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm transition-all duration-300 ease-in-out cursor-pointer overflow-hidden ${
+                      isSidebarCollapsed
+                        ? 'p-1.5 scale-90'
+                        : sidebarWidth < 265
+                        ? 'p-1.5'
+                        : 'px-2 py-1'
+                    }`}
+                  >
+                    <Plus
+                      className={`shrink-0 transition-all duration-300 ${
+                        isSidebarCollapsed ? 'w-3 h-3' : 'w-3.5 h-3.5'
+                      }`}
+                    />
+                    <span
+                      className={`whitespace-nowrap overflow-hidden transition-all duration-300 ease-in-out ${
+                        isSidebarCollapsed || sidebarWidth < 265
+                          ? 'max-w-0 opacity-0 ml-0'
+                          : 'max-w-[72px] opacity-100 ml-1'
+                      }`}
+                    >
+                      New Note
+                    </span>
+                  </button>
+
+                  {isSidebarCollapsed ? (
+                    <button
+                      id="notepad-expand-sidebar-btn"
+                      type="button"
+                      onClick={() => setIsSidebarCollapsed(false)}
+                      title="Expand notes sidebar"
+                      aria-label="Expand notes sidebar"
+                      className="hidden md:inline-flex p-1.5 rounded-lg text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800/80 transition-colors cursor-pointer"
+                    >
+                      <PanelLeftOpen className="w-4 h-4" />
+                    </button>
+                  ) : (
+                    <button
+                      id="notepad-minimize-sidebar-btn"
+                      type="button"
+                      onClick={() => setIsSidebarCollapsed(true)}
+                      title="Minimize notes sidebar"
+                      aria-label="Minimize notes sidebar"
+                      className="hidden md:inline-flex p-1.5 rounded-lg text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800/80 transition-colors cursor-pointer"
+                    >
+                      <PanelLeftClose className="w-4 h-4" />
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              {/* Search Input */}
+              {!isSidebarCollapsed && (
+                <div className="relative">
+                  <Search className="w-4 h-4 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Search notes..."
+                    className="w-full pl-9 pr-3 py-1.5 rounded-xl bg-zinc-900/90 border border-zinc-800 text-xs text-zinc-200 placeholder-zinc-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-colors"
+                  />
+                </div>
+              )}
             </div>
-          </div>
 
           {/* Unauthenticated Banner */}
-          {!isAuthenticated && (
+          {!isAuthenticated && !isSidebarCollapsed && (
             <div className="p-3 mx-3 my-2 rounded-xl bg-indigo-950/30 border border-indigo-500/20 text-xs text-indigo-200 flex flex-col gap-1.5">
               <span className="font-semibold text-zinc-100">Local Scratchpad Mode</span>
               <p className="text-[11px] text-zinc-400">
@@ -213,7 +345,7 @@ export default function NotepadView({ onOpenAuth }) {
           )}
 
           {/* Notes List */}
-          <div className="flex-1 overflow-y-auto divide-y divide-zinc-900/60 p-2 space-y-1">
+          <div className={`flex-1 overflow-y-auto divide-y divide-zinc-900/60 p-2 space-y-1 ${isSidebarCollapsed ? 'md:hidden' : ''}`}>
             {/* New Unsaved Note Option */}
             <div
               onClick={() => {
@@ -302,7 +434,32 @@ export default function NotepadView({ onOpenAuth }) {
               })
             )}
           </div>
+          </div>
         </aside>
+
+        {/* Desktop Drag-to-Resize Slider Handle */}
+        {!isSidebarCollapsed && (
+          <div
+            id="notepad-sidebar-resizer"
+            role="separator"
+            aria-orientation="vertical"
+            aria-label="Resize notes sidebar"
+            title="Drag to resize notes sidebar"
+            onMouseDown={(e) => {
+              e.preventDefault();
+              setIsResizing(true);
+            }}
+            className="hidden md:flex items-stretch justify-center w-1.5 shrink-0 cursor-col-resize relative z-10 -ml-0.5 group"
+          >
+            <span
+              className={`w-px h-full transition-colors ${
+                isResizing
+                  ? 'bg-indigo-500/80'
+                  : 'bg-transparent group-hover:bg-indigo-500/50'
+              }`}
+            />
+          </div>
+        )}
 
         {/* Right Column: Note Editor */}
         <NoteEditor
