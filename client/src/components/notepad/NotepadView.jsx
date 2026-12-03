@@ -20,7 +20,13 @@ export default function NotepadView({ onOpenAuth }) {
 
   // Notes state
   const [notes, setNotes] = useState([]);
-  const [activeNoteId, setActiveNoteId] = useState('new');
+  const [activeNoteId, setActiveNoteId] = useState(() => {
+    try {
+      return localStorage.getItem('queueme_notepad_active_note_id') || 'new';
+    } catch {
+      return 'new';
+    }
+  });
   const [searchQuery, setSearchQuery] = useState('');
   const [loading, setLoading] = useState(true);
   const [isOnline, setIsOnline] = useState(() => (typeof navigator !== 'undefined' ? navigator.onLine : true));
@@ -113,6 +119,14 @@ export default function NotepadView({ onOpenAuth }) {
     };
   }, [showToast]);
 
+  useEffect(() => {
+    try {
+      localStorage.setItem('queueme_notepad_active_note_id', activeNoteId);
+    } catch {
+      // Ignore storage errors
+    }
+  }, [activeNoteId]);
+
   // Fetch user notes from API on mount
   useEffect(() => {
     let isCancelled = false;
@@ -127,7 +141,14 @@ export default function NotepadView({ onOpenAuth }) {
       try {
         const data = await apiService.fetchNotes();
         if (!isCancelled) {
-          setNotes(data || []);
+          const fetchedNotes = data || [];
+          setNotes(fetchedNotes);
+          setActiveNoteId((prevId) => {
+            if (prevId !== 'new' && !fetchedNotes.some((n) => n.id === prevId)) {
+              return 'new';
+            }
+            return prevId;
+          });
         }
       } catch (err) {
         if (!isCancelled) {
@@ -463,7 +484,7 @@ export default function NotepadView({ onOpenAuth }) {
 
         {/* Right Column: Note Editor */}
         <NoteEditor
-          key={activeNoteId}
+          key={`${activeNoteId}-${Boolean(activeNote)}`}
           activeNoteId={activeNoteId}
           activeNote={activeNote}
           userId={userId}

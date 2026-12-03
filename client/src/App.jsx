@@ -36,7 +36,22 @@ export default function App() {
     isLoading: isQueueLoading,
   } = useQueueStorage();
 
-  const [currentView, setCurrentView] = useState('dashboard'); // 'dashboard' | 'queue'
+  const [currentView, setCurrentView] = useState(() => {
+    try {
+      const saved = localStorage.getItem('queueme_current_view');
+      return ['dashboard', 'queue', 'notepad'].includes(saved) ? saved : 'dashboard';
+    } catch {
+      return 'dashboard';
+    }
+  }); // 'dashboard' | 'queue' | 'notepad'
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('queueme_current_view', currentView);
+    } catch {
+      // Ignore storage errors
+    }
+  }, [currentView]);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
