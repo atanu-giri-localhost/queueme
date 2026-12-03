@@ -180,6 +180,10 @@ export function validateBody(schema) {
   };
 }
 
+export const metadataUrlSchema = z.object({
+  url: z.string().trim().min(1, 'URL is required').max(2000, 'URL is too long'),
+});
+
 /**
  * Express Middleware helper to validate query params
  */

@@ -8,8 +8,11 @@ import {
   BookOpen,
   GraduationCap,
   Headphones,
+  Sparkles,
+  Loader2,
 } from 'lucide-react';
 import Button from '../common/Button';
+import apiService from '../../services/apiService';
 
 const TYPE_DEFAULTS = {
   movie: {
@@ -66,6 +69,53 @@ export default function AddItemModal({
   const [tagsInput, setTagsInput] = useState('');
   const [notes, setNotes] = useState('');
   const [error, setError] = useState('');
+  const [isFetchingMeta, setIsFetchingMeta] = useState(false);
+  const [metaFeedback, setMetaFeedback] = useState('');
+
+  const handleAutoFillFromUrl = async (rawUrl) => {
+    const targetUrl = (rawUrl ?? url).trim();
+    if (!targetUrl) return;
+
+    setIsFetchingMeta(true);
+    setMetaFeedback('');
+    setError('');
+
+    try {
+      const meta = await apiService.fetchUrlMetadata(targetUrl);
+      if (!meta) return;
+
+      if (meta.type && Object.prototype.hasOwnProperty.call(TYPE_DEFAULTS, meta.type)) {
+        setType(meta.type);
+      }
+      if (meta.title && !title.trim()) {
+        setTitle(meta.title);
+      }
+      if (meta.creator && !creator.trim()) {
+        setCreator(meta.creator);
+      }
+      if (meta.platform && !platform.trim()) {
+        setPlatform(meta.platform);
+      }
+      if (meta.coverImage && !coverImage.trim()) {
+        setCoverImage(meta.coverImage);
+      }
+      if (meta.duration && !duration.trim()) {
+        setDuration(meta.duration);
+      }
+      if (meta.type === 'audio' && !sourceUrl.trim()) {
+        setSourceUrl(meta.url || targetUrl);
+      }
+      setMetaFeedback(
+        meta.title
+          ? 'Auto-filled details from URL'
+          : 'Detected category from URL'
+      );
+    } catch (err) {
+      setMetaFeedback(err?.message || 'Could not extract metadata from URL');
+    } finally {
+      setIsFetchingMeta(false);
+    }
+  };
 
   useEffect(() => {
     const handleKeyDown = (e) => {
@@ -232,6 +282,70 @@ export default function AddItemModal({
             </div>
           </div>
 
+          {/* URL / Link with Auto-Fill */}
+          <div>
+            <div className="flex items-center justify-between mb-1.5">
+              <label htmlFor="add-item-url-input" className="block text-xs font-semibold text-zinc-300">
+                URL / Link (paste to auto-fill)
+              </label>
+              {metaFeedback && (
+                <span className="text-[11px] text-indigo-400 font-medium">{metaFeedback}</span>
+              )}
+            </div>
+            <div className="flex items-center gap-2">
+              <input
+                id="add-item-url-input"
+                type="text"
+                inputMode="url"
+                value={url}
+                onChange={(e) => setUrl(e.target.value)}
+                onPaste={(e) => {
+                  const pasted = e.clipboardData?.getData('text')?.trim();
+                  if (pasted && /^https?:\/\//i.test(pasted)) {
+                    handleAutoFillFromUrl(pasted);
+                  }
+                }}
+                placeholder="https://youtube.com/watch?v=... or imdb.com"
+                className="flex-1 px-3.5 py-2.5 bg-zinc-900/90 focus:bg-zinc-900 text-zinc-100 placeholder-zinc-400 text-sm rounded-xl border border-zinc-800 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500/40 transition-colors"
+              />
+              <button
+                id="auto-fill-url-btn"
+                type="button"
+                disabled={!url.trim() || isFetchingMeta}
+                onClick={() => handleAutoFillFromUrl(url)}
+                className="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-semibold bg-indigo-600/15 hover:bg-indigo-600/25 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30 disabled:opacity-40 disabled:pointer-events-none transition-colors cursor-pointer shrink-0"
+                title="Auto-fill title, cover image, and category from URL"
+              >
+                {isFetchingMeta ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                ) : (
+                  <Sparkles className="w-3.5 h-3.5" />
+                )}
+                <span>{isFetchingMeta ? 'Fetching...' : 'Auto-Fill'}</span>
+              </button>
+            </div>
+            {coverImage && (
+              <div className="mt-2 flex items-center gap-2.5 p-2 rounded-xl bg-zinc-900/70 border border-zinc-800">
+                <img
+                  src={coverImage}
+                  alt="Fetched cover preview"
+                  className="w-14 h-9 rounded-lg object-cover shrink-0 border border-zinc-700/60"
+                />
+                <span className="text-xs text-zinc-400 truncate flex-1">
+                  Cover image detected from URL
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setCoverImage('')}
+                  className="text-xs text-zinc-400 hover:text-zinc-100 px-1.5 py-0.5 rounded cursor-pointer"
+                  title="Remove fetched cover image"
+                >
+                  Clear
+                </button>
+              </div>
+            )}
+          </div>
+
           {/* Title */}
           <div>
             <label htmlFor="add-item-title-input" className="block text-xs font-semibold text-zinc-300 mb-1.5">
@@ -363,22 +477,6 @@ export default function AddItemModal({
               />
             </div>
           )}
-
-          {/* URL */}
-          <div>
-            <label htmlFor="add-item-url-input" className="block text-xs font-semibold text-zinc-300 mb-1.5">
-              URL / Link (optional)
-            </label>
-            <input
-              id="add-item-url-input"
-              type="text"
-              inputMode="url"
-              value={url}
-              onChange={(e) => setUrl(e.target.value)}
-              placeholder="https://youtube.com/watch?v=... or imdb.com"
-              className="w-full px-3.5 py-2.5 bg-zinc-900/90 focus:bg-zinc-900 text-zinc-100 placeholder-zinc-400 text-sm rounded-xl border border-zinc-800 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500/40 transition-colors"
-            />
-          </div>
 
           {/* Notes */}
           <div>

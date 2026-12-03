@@ -140,9 +140,6 @@ export default function MobileNav({
                 <FileText className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
                 <span>Notepad</span>
               </div>
-              <span className="font-sans text-[11px] px-1.5 py-0.5 rounded-md font-bold uppercase tracking-wider bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 border border-indigo-500/20">
-                New
-              </span>
             </button>
 
             <button

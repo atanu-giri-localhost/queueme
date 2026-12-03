@@ -41,8 +41,6 @@ export default function Sidebar({
       id: 'notepad',
       label: 'Notepad',
       icon: FileText,
-      badgeText: 'New',
-      badgeColor: 'text-indigo-400 bg-indigo-500/10 border-indigo-500/20',
       active: currentView === 'notepad',
       onClick: () => {
         setCurrentView('notepad');

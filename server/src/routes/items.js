@@ -5,11 +5,13 @@ import {
   createItem,
   updateItem,
   deleteItem,
+  extractUrlMetadata,
 } from '../controllers/itemController.js';
 import {
   createItemSchema,
   updateItemSchema,
   queryParamsSchema,
+  metadataUrlSchema,
   validateBody,
   validateQuery,
 } from '../validators/itemValidator.js';
@@ -17,7 +19,10 @@ import { requireAuth } from '../middlewares/auth.js';
 
 const router = Router();
 
-// Protect all item routes with authentication
+// Extract URL metadata for AddItemModal auto-fill (works for both guests and signed-in users)
+router.post('/metadata', validateBody(metadataUrlSchema), extractUrlMetadata);
+
+// Protect all item CRUD routes with authentication
 router.use(requireAuth);
 
 // List items with filters, sorting, and search

@@ -195,6 +195,40 @@ async function runTests() {
       createdItemId = null;
     });
 
+    await test('POST /api/items/metadata rejects missing URL with 400', async () => {
+      const res = await request(app)
+        .post('/api/items/metadata')
+        .send({ url: '' });
+      assert.equal(res.status, 400);
+    });
+
+    await test('POST /api/items/metadata blocks localhost/private SSRF URLs with 400', async () => {
+      const res = await request(app)
+        .post('/api/items/metadata')
+        .send({ url: 'http://localhost:5000/api/health' });
+      assert.equal(res.status, 400);
+      assert.equal(res.body.success, false);
+    });
+
+    await test('POST /api/items/metadata infers video category for YouTube URLs', async () => {
+      const res = await request(app)
+        .post('/api/items/metadata')
+        .send({ url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ' });
+      assert.equal(res.status, 200);
+      assert.equal(res.body.success, true);
+      assert.equal(res.body.data.type, 'video');
+      assert.equal(res.body.data.platform, 'YouTube');
+    });
+
+    await test('POST /api/items/metadata infers movie category for IMDb URLs', async () => {
+      const res = await request(app)
+        .post('/api/items/metadata')
+        .send({ url: 'https://www.imdb.com/title/tt1375666/' });
+      assert.equal(res.status, 200);
+      assert.equal(res.body.success, true);
+      assert.equal(res.body.data.type, 'movie');
+    });
+
   } finally {
     // Clean up test data from Neon DB
     try {

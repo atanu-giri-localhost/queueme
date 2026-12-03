@@ -233,6 +233,18 @@ export const apiService = {
     });
   },
 
+  /**
+   * Extract metadata (title, coverImage, creator, platform, type) from a URL
+   */
+  async fetchUrlMetadata(url) {
+    const res = await apiRequest('/items/metadata', {
+      method: 'POST',
+      body: JSON.stringify({ url }),
+      timeoutMs: 8000,
+    });
+    return res?.data || res;
+  },
+
   // ==========================================
   // Note Endpoints
   // ==========================================

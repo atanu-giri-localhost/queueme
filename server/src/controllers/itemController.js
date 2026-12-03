@@ -1,4 +1,5 @@
 import prisma from '../prisma.js';
+import { fetchUrlMetadata } from '../utils/urlMetadata.js';
 
 /**
  * GET /api/items
@@ -198,6 +199,35 @@ export async function deleteItem(req, res, next) {
       id,
     });
   } catch (error) {
+    next(error);
+  }
+}
+
+/**
+ * POST /api/items/metadata
+ * Extracts title, cover image, creator, platform, and inferred category from a URL.
+ */
+export async function extractUrlMetadata(req, res, next) {
+  try {
+    const { url } = req.validatedBody;
+    const metadata = await fetchUrlMetadata(url);
+
+    res.json({
+      success: true,
+      data: metadata,
+    });
+  } catch (error) {
+    if (
+      error.message === 'URL is required' ||
+      error.message === 'Invalid URL format' ||
+      error.message === 'Only http and https URLs are supported' ||
+      error.message === 'Local or private network URLs are not allowed'
+    ) {
+      return res.status(400).json({
+        success: false,
+        error: error.message,
+      });
+    }
     next(error);
   }
 }
