@@ -8,6 +8,7 @@ import {
   Loader2,
   PanelLeftClose,
   PanelLeftOpen,
+  Trash2,
 } from 'lucide-react';
 import useAuth from '../../hooks/useAuth';
 import apiService from '../../services/apiService';
@@ -32,6 +33,7 @@ export default function NotepadView({ onOpenAuth }) {
   const [isOnline, setIsOnline] = useState(() => (typeof navigator !== 'undefined' ? navigator.onLine : true));
   const [toastMessage, setToastMessage] = useState(null);
   const [mobileShowEditor, setMobileShowEditor] = useState(false);
+  const [pendingDeleteNoteId, setPendingDeleteNoteId] = useState(null);
 
   // Sliding & resizable desktop sidebar state
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(() => {
@@ -193,15 +195,20 @@ export default function NotepadView({ onOpenAuth }) {
     }
   };
 
-  const handleDeleteNote = async (idToDelete) => {
+  const handleDeleteNote = (idToDelete) => {
     if (idToDelete === 'new') {
       noteDraftService.clearDraft(userId, 'new');
       setActiveNoteId('new');
       showToast('Draft cleared');
       return;
     }
+    setPendingDeleteNoteId(idToDelete);
+  };
 
-    if (!window.confirm('Are you sure you want to delete this note?')) return;
+  const handleConfirmDeleteNote = async () => {
+    if (!pendingDeleteNoteId) return;
+    const idToDelete = pendingDeleteNoteId;
+    setPendingDeleteNoteId(null);
 
     try {
       await apiService.deleteNote(idToDelete);
@@ -497,6 +504,60 @@ export default function NotepadView({ onOpenAuth }) {
           showToast={showToast}
         />
       </div>
+
+      {/* Delete Note Confirmation Modal */}
+      {pendingDeleteNoteId && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="delete-note-confirm-title"
+            className="w-full max-w-sm bg-zinc-950 border border-zinc-800 rounded-2xl p-5 shadow-2xl space-y-4 animate-in fade-in zoom-in-95 duration-150"
+          >
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-500 flex items-center justify-center shrink-0">
+                <Trash2 className="w-4 h-4" />
+              </div>
+              <div>
+                <h3 id="delete-note-confirm-title" className="text-base font-bold text-zinc-100">
+                  Delete Note?
+                </h3>
+                <p className="text-xs text-zinc-400">
+                  This action cannot be undone.
+                </p>
+              </div>
+            </div>
+
+            <p className="text-xs text-zinc-300 leading-relaxed bg-zinc-900/70 p-3 rounded-xl border border-zinc-800/80">
+              Are you sure you want to delete{' '}
+              <span className="font-semibold text-zinc-100">
+                &ldquo;{notes.find((n) => n.id === pendingDeleteNoteId)?.title || 'Untitled Note'}&rdquo;
+              </span>
+              ?
+            </p>
+
+            <div className="flex items-center justify-end gap-2">
+              <button
+                id="cancel-delete-note-btn"
+                type="button"
+                onClick={() => setPendingDeleteNoteId(null)}
+                className="px-3.5 py-2 rounded-xl text-xs font-medium text-zinc-300 hover:text-zinc-100 bg-zinc-800 hover:bg-zinc-700 border border-zinc-700/60 transition-colors cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                id="confirm-delete-note-btn"
+                type="button"
+                onClick={handleConfirmDeleteNote}
+                className="px-3.5 py-2 rounded-xl text-xs font-semibold text-white bg-rose-600 hover:bg-rose-500 border border-rose-500 shadow-md transition-colors cursor-pointer flex items-center gap-1.5"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                <span>Delete</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

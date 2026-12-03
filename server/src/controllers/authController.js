@@ -2,8 +2,10 @@ import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { OAuth2Client } from 'google-auth-library';
 import prisma from '../prisma.js';
+import { getJwtSecret, getJwtExpiresIn } from '../utils/jwtConfig.js';
 
-const JWT_SECRET = process.env.JWT_SECRET || 'queueme_dev_jwt_secret_fallback_key';
+const JWT_SECRET = getJwtSecret();
+const JWT_EXPIRES_IN = getJwtExpiresIn();
 const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID;
 
 const googleClient = new OAuth2Client(GOOGLE_CLIENT_ID);
@@ -21,7 +23,7 @@ function generateToken(user) {
       provider: user.provider,
     },
     JWT_SECRET,
-    { expiresIn: '14d' }
+    { expiresIn: JWT_EXPIRES_IN }
   );
 }
 

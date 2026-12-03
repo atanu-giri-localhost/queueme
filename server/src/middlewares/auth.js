@@ -1,6 +1,7 @@
 import jwt from 'jsonwebtoken';
+import { getJwtSecret } from '../utils/jwtConfig.js';
 
-const JWT_SECRET = process.env.JWT_SECRET || 'queueme_dev_jwt_secret_fallback_key';
+const JWT_SECRET = getJwtSecret();
 
 /**
  * Authentication middleware that requires a valid Bearer JWT.
